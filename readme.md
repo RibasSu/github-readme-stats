@@ -953,8 +953,8 @@ GitHub Readme Stats provides several environment variables that can be used to c
       <td>Any positive integer or <code>0</code> to disable caching</td>
     </tr>
     <tr>
-      <td><code>WHITELIST</code></td>
-      <td>A comma-separated list of GitHub usernames that are allowed to access your instance. If this variable is not set, all usernames are allowed.</td>
+      <td><code>ALLOWED_USERNAMES</code> / <code>WHITELIST</code></td>
+      <td>A comma-separated list of GitHub usernames that are allowed to access your instance. Usernames are trimmed and matched case-insensitively. If neither variable is set, all usernames are allowed.</td>
       <td>Comma-separated GitHub usernames</td>
     </tr>
     <tr>
