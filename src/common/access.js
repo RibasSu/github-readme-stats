@@ -8,6 +8,18 @@ const NOT_WHITELISTED_USERNAME_MESSAGE = "This username is not whitelisted";
 const NOT_WHITELISTED_GIST_MESSAGE = "This gist ID is not whitelisted";
 const BLACKLISTED_MESSAGE = "This username is blacklisted";
 
+const normalizeIdentifier = (id, type) => {
+  if (!id) {
+    return id;
+  }
+
+  if (type === "username" || type === "wakatime") {
+    return id.toLowerCase();
+  }
+
+  return id;
+};
+
 /**
  * Guards access using whitelist/blacklist.
  *
@@ -31,7 +43,15 @@ const guardAccess = ({ res, id, type, colors }) => {
       ? NOT_WHITELISTED_GIST_MESSAGE
       : NOT_WHITELISTED_USERNAME_MESSAGE;
 
-  if (Array.isArray(currentWhitelist) && !currentWhitelist.includes(id)) {
+  const normalizedId = normalizeIdentifier(id, type);
+  const normalizedWhitelist = Array.isArray(currentWhitelist)
+    ? currentWhitelist.map((entry) => normalizeIdentifier(entry, type))
+    : currentWhitelist;
+
+  if (
+    Array.isArray(normalizedWhitelist) &&
+    !normalizedWhitelist.includes(normalizedId)
+  ) {
     const result = res.send(
       renderError({
         message: notWhitelistedMsg,
@@ -47,8 +67,8 @@ const guardAccess = ({ res, id, type, colors }) => {
 
   if (
     type === "username" &&
-    currentWhitelist === undefined &&
-    blacklist.includes(id)
+    normalizedWhitelist === undefined &&
+    blacklist.includes(normalizedId)
   ) {
     const result = res.send(
       renderError({

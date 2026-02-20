@@ -1,15 +1,24 @@
 // @ts-check
 
-const whitelist = process.env.WHITELIST
-  ? process.env.WHITELIST.split(",")
-  : undefined;
+const parseCsvEnv = (value) => {
+  if (!value) {
+    return undefined;
+  }
 
-const gistWhitelist = process.env.GIST_WHITELIST
-  ? process.env.GIST_WHITELIST.split(",")
-  : undefined;
+  const values = value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 
-const excludeRepositories = process.env.EXCLUDE_REPO
-  ? process.env.EXCLUDE_REPO.split(",")
-  : [];
+  return values.length > 0 ? values : undefined;
+};
+
+const whitelist = parseCsvEnv(
+  process.env.ALLOWED_USERNAMES || process.env.WHITELIST,
+);
+
+const gistWhitelist = parseCsvEnv(process.env.GIST_WHITELIST);
+
+const excludeRepositories = parseCsvEnv(process.env.EXCLUDE_REPO) || [];
 
 export { whitelist, gistWhitelist, excludeRepositories };
