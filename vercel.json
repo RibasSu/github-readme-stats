@@ -1,4 +1,7 @@
 {
+  "env": {
+    "ALLOWED_USERNAMES": "RibasSu"
+  },
   "functions": {
     "api/*.js": {
       "memory": 128,
