@@ -2,6 +2,7 @@
 .env
 node_modules
 *.lock
+!bun.lock
 .idea/
 coverage
 benchmarks

@@ -32,7 +32,7 @@ _(make sure you already have a [Vercel](https://vercel.com/) account)_
 
 1.  Install [Vercel CLI](https://vercel.com/download).
 2.  Fork the repository and clone the code to your local machine.
-3.  Run `npm install` in the repository root.
+3.  Run `bun install` in the repository root.
 4.  Run the command `vercel` in the root and follow the steps there.
 5.  Run the command `vercel dev` to start a development server at <http://localhost:3000>.
 6.  Create a `.env` file in the root and add the following line `NODE_ENV=development`, this will disable caching for local development.
