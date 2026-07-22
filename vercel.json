@@ -1,6 +1,6 @@
 {
   "env": {
-    "ALLOWED_USERNAMES": "RibasSu"
+    "ALLOWED_USERNAMES": "Glazastyy"
   },
   "functions": {
     "api/*.js": {
