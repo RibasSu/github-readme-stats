@@ -49,6 +49,43 @@ const fetcherFailWithMessageBasedRateLimitErr = jest.fn(
   },
 );
 
+const fetcherFailWithResourceInaccessibleErr = jest.fn(
+  (_vars, _token, retries) => {
+    return new Promise((res) => {
+      if (retries < 1) {
+        return res({
+          data: {
+            errors: [
+              {
+                type: "FORBIDDEN",
+                message: "Resource not accessible by personal access token",
+              },
+            ],
+          },
+        });
+      }
+      return res({ data: "ok" });
+    });
+  },
+);
+
+const fetcherThrowWithResourceInaccessibleErr = jest.fn(
+  (_vars, _token, retries) => {
+    return new Promise((res, rej) => {
+      if (retries < 1) {
+        return rej({
+          response: {
+            data: {
+              message: "Resource not accessible by personal access token",
+            },
+          },
+        });
+      }
+      return res({ data: "ok" });
+    });
+  },
+);
+
 describe("Test Retryer", () => {
   it("retryer should return value and have zero retries on first try", async () => {
     let res = await retryer(fetcher, {});
@@ -68,6 +105,20 @@ describe("Test Retryer", () => {
     let res = await retryer(fetcherFailWithMessageBasedRateLimitErr, {});
 
     expect(fetcherFailWithMessageBasedRateLimitErr).toHaveBeenCalledTimes(2);
+    expect(res).toStrictEqual({ data: "ok" });
+  });
+
+  it("retryer should return value and have 2 retries with resource inaccessible GraphQL error", async () => {
+    let res = await retryer(fetcherFailWithResourceInaccessibleErr, {});
+
+    expect(fetcherFailWithResourceInaccessibleErr).toHaveBeenCalledTimes(2);
+    expect(res).toStrictEqual({ data: "ok" });
+  });
+
+  it("retryer should return value and have 2 retries with resource inaccessible HTTP error", async () => {
+    let res = await retryer(fetcherThrowWithResourceInaccessibleErr, {});
+
+    expect(fetcherThrowWithResourceInaccessibleErr).toHaveBeenCalledTimes(2);
     expect(res).toStrictEqual({ data: "ok" });
   });
 

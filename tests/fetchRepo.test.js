@@ -70,6 +70,24 @@ describe("Test fetchRepo", () => {
     );
   });
 
+  it("should throw GraphQL error before checking null repository data", async () => {
+    mock.onPost("https://api.github.com/graphql").reply(200, {
+      data: {
+        user: { repository: null },
+        organization: null,
+      },
+      errors: [
+        {
+          message: "GitHub GraphQL repository lookup failed",
+        },
+      ],
+    });
+
+    await expect(fetchRepo("anuraghazra", "convoychat")).rejects.toThrow(
+      "GitHub GraphQL repository lookup failed",
+    );
+  });
+
   it("should throw error if org is found but repo is null", async () => {
     mock
       .onPost("https://api.github.com/graphql")

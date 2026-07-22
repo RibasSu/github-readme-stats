@@ -53,10 +53,12 @@ const retryer = async (fetcher, variables, retries = 0) => {
     const errorMsg = errors?.[0]?.message || "";
     const isRateLimited =
       (errors && errorType === "RATE_LIMITED") || /rate limit/i.test(errorMsg);
+    const isResourceInaccessible =
+      errorMsg === "Resource not accessible by personal access token";
 
     // if rate limit is hit increase the RETRIES and recursively call the retryer
     // with username, and current RETRIES
-    if (isRateLimited) {
+    if (isRateLimited || isResourceInaccessible) {
       logger.log(`PAT_${retries + 1} Failed`);
       retries++;
       // directly return from the function
@@ -80,8 +82,11 @@ const retryer = async (fetcher, variables, retries = 0) => {
       e?.response?.data?.message === "Bad credentials";
     const isAccountSuspended =
       e?.response?.data?.message === "Sorry. Your account was suspended.";
+    const isResourceInaccessible =
+      e?.response?.data?.message ===
+      "Resource not accessible by personal access token";
 
-    if (isBadCredential || isAccountSuspended) {
+    if (isBadCredential || isAccountSuspended || isResourceInaccessible) {
       logger.log(`PAT_${retries + 1} Failed`);
       retries++;
       // directly return from the function

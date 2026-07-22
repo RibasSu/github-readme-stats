@@ -3,6 +3,7 @@
 import { MissingParamError } from "../common/error.js";
 import { request } from "../common/http.js";
 import { retryer } from "../common/retryer.js";
+import { wrapTextMultiline } from "../common/fmt.js";
 
 /**
  * Repo data fetcher.
@@ -78,6 +79,10 @@ const fetchRepo = async (username, reponame) => {
   }
 
   let res = await retryer(fetcher, { login: username, repo: reponame });
+
+  if (res.data.errors) {
+    throw new Error(wrapTextMultiline(res.data.errors[0].message, 90, 1)[0]);
+  }
 
   const data = res.data.data;
 
