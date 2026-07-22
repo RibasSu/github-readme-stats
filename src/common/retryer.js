@@ -24,12 +24,24 @@ const RETRIES = process.env.NODE_ENV === "test" ? 7 : PATs;
  * @param {number} retries How many times to retry.
  * @returns {Promise<any>} The response from the fetcher function.
  */
-const retryer = async (fetcher, variables, retries = 0) => {
+const retryer = async (fetcher, variables, retries = 0, retryReason = null) => {
   if (!RETRIES) {
     throw new CustomError("No GitHub API tokens found", CustomError.NO_TOKENS);
   }
 
   if (retries > RETRIES) {
+    if (retryReason === "resource_inaccessible") {
+      throw new CustomError(
+        "GitHub token cannot access the requested resource",
+        CustomError.TOKEN_ACCESS,
+      );
+    }
+    if (retryReason === "invalid_token") {
+      throw new CustomError(
+        "No valid GitHub API tokens found",
+        CustomError.TOKEN_INVALID,
+      );
+    }
     throw new CustomError(
       "Downtime due to GitHub API rate limiting",
       CustomError.MAX_RETRY,
@@ -62,7 +74,12 @@ const retryer = async (fetcher, variables, retries = 0) => {
       logger.log(`PAT_${retries + 1} Failed`);
       retries++;
       // directly return from the function
-      return retryer(fetcher, variables, retries);
+      return retryer(
+        fetcher,
+        variables,
+        retries,
+        isResourceInaccessible ? "resource_inaccessible" : "rate_limited",
+      );
     }
 
     // finally return the response
@@ -90,7 +107,12 @@ const retryer = async (fetcher, variables, retries = 0) => {
       logger.log(`PAT_${retries + 1} Failed`);
       retries++;
       // directly return from the function
-      return retryer(fetcher, variables, retries);
+      return retryer(
+        fetcher,
+        variables,
+        retries,
+        isResourceInaccessible ? "resource_inaccessible" : "invalid_token",
+      );
     }
 
     // HTTP error with a response → return it for caller-side handling

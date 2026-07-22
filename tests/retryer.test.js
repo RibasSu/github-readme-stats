@@ -69,6 +69,33 @@ const fetcherFailWithResourceInaccessibleErr = jest.fn(
   },
 );
 
+const fetcherAlwaysFailWithResourceInaccessibleErr = jest.fn(() => {
+  return new Promise((res) =>
+    res({
+      data: {
+        errors: [
+          {
+            type: "FORBIDDEN",
+            message: "Resource not accessible by personal access token",
+          },
+        ],
+      },
+    }),
+  );
+});
+
+const fetcherAlwaysThrowWithBadCredentialsErr = jest.fn(() => {
+  return new Promise((_res, rej) =>
+    rej({
+      response: {
+        data: {
+          message: "Bad credentials",
+        },
+      },
+    }),
+  );
+});
+
 const fetcherThrowWithResourceInaccessibleErr = jest.fn(
   (_vars, _token, retries) => {
     return new Promise((res, rej) => {
@@ -123,12 +150,27 @@ describe("Test Retryer", () => {
   });
 
   it("retryer should throw specific error if maximum retries reached", async () => {
-    try {
-      await retryer(fetcherFail, {});
-    } catch (err) {
-      expect(fetcherFail).toHaveBeenCalledTimes(RETRIES + 1);
-      // @ts-ignore
-      expect(err.message).toBe("Downtime due to GitHub API rate limiting");
-    }
+    await expect(retryer(fetcherFail, {})).rejects.toThrow(
+      "Downtime due to GitHub API rate limiting",
+    );
+    expect(fetcherFail).toHaveBeenCalledTimes(RETRIES + 1);
+  });
+
+  it("retryer should throw token access error if all tokens cannot access the resource", async () => {
+    await expect(
+      retryer(fetcherAlwaysFailWithResourceInaccessibleErr, {}),
+    ).rejects.toThrow("GitHub token cannot access the requested resource");
+    expect(fetcherAlwaysFailWithResourceInaccessibleErr).toHaveBeenCalledTimes(
+      RETRIES + 1,
+    );
+  });
+
+  it("retryer should throw invalid token error if all tokens are invalid", async () => {
+    await expect(
+      retryer(fetcherAlwaysThrowWithBadCredentialsErr, {}),
+    ).rejects.toThrow("No valid GitHub API tokens found");
+    expect(fetcherAlwaysThrowWithBadCredentialsErr).toHaveBeenCalledTimes(
+      RETRIES + 1,
+    );
   });
 });

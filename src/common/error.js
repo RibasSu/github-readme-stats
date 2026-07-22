@@ -9,10 +9,11 @@ const TRY_AGAIN_LATER = "Please try again later";
  * @type {Object<string, string>} A map of error types to secondary error messages.
  */
 const SECONDARY_ERROR_MESSAGES = {
-  MAX_RETRY:
-    "You can deploy own instance or wait until public will be no longer limited",
+  MAX_RETRY: "Check the PAT rate limit or add another PAT_# token",
   NO_TOKENS:
     "Please add an env variable called PAT_1 with your GitHub API token in vercel",
+  TOKEN_ACCESS: "Check that PAT_1 has access to the requested GitHub resources",
+  TOKEN_INVALID: "Check that PAT_1 is valid and not expired",
   USER_NOT_FOUND: "Make sure the provided username is not an organization",
   GRAPHQL_ERROR: TRY_AGAIN_LATER,
   GITHUB_REST_API_ERROR: TRY_AGAIN_LATER,
@@ -37,6 +38,8 @@ class CustomError extends Error {
 
   static MAX_RETRY = "MAX_RETRY";
   static NO_TOKENS = "NO_TOKENS";
+  static TOKEN_ACCESS = "TOKEN_ACCESS";
+  static TOKEN_INVALID = "TOKEN_INVALID";
   static USER_NOT_FOUND = "USER_NOT_FOUND";
   static GRAPHQL_ERROR = "GRAPHQL_ERROR";
   static GITHUB_REST_API_ERROR = "GITHUB_REST_API_ERROR";
